@@ -67,6 +67,7 @@ uv run src/main.py
 │   └── contact/          # Contact page
 ├── static/               # CSS, images, and other assets
 │   └── styles.css
+├── assets/               # Quickmark app artwork and icons
 ├── docs/                 # Generated site (deploy this on GitHub Pages)
 ├── template.html         # HTML page template
 ├── src/                  # Core engine
@@ -162,11 +163,17 @@ Click **Preview** in the GUI, then open `http://localhost:8888` in your browser.
 
 ## Building a Standalone Release
 
-To create a standalone executable (no Python required):
+Build on the OS you want to distribute for. PyInstaller bundles Python and the Flet web runtime, so the resulting app opens in a browser without a separate Python installation.
 
 ```bash
-pip install pyinstaller
-pyinstaller --onefile --add-data "content:content" --add-data "static:static" --add-data "template.html:." --add-data "src:src" gui.py
+uv sync --locked --extra build
+uv run --locked --extra build pyinstaller --clean --noconfirm quickmark.spec
 ```
 
-The executable will be in `dist/` and works on the same OS it was built on. Build on each platform (Linux, Windows, macOS) for full cross-platform releases.
+| Platform | Output |
+|----------|--------|
+| Windows | `dist/quickmark.exe` with an embedded Quickmark icon |
+| macOS | `dist/Quickmark.app` with a Quickmark Finder and Dock icon |
+| Linux | `dist/quickmark` |
+
+The spec includes the sidebar image and browser favicon on all three platforms. Keep generated-site assets in `static/`.

@@ -3,61 +3,41 @@
 PyInstaller spec file for Quickmark SSG.
 Build: pyinstaller quickmark.spec
 """
-import os
 import sys
+from pathlib import Path
 
-block_cipher = None
+from PyInstaller.utils.hooks import collect_data_files
 
-PROJECT_ROOT = os.path.dirname(os.path.abspath(SPEC))
+PROJECT_ROOT = Path(SPECPATH)
+ASSETS_DIR = PROJECT_ROOT / 'assets'
+MACOS = sys.platform == 'darwin'
 
 a = Analysis(
     ['gui.py'],
-    pathex=[],
+    pathex=[str(PROJECT_ROOT / 'src')],
     binaries=[],
     datas=[
         ('template.html', '.'),
         ('content', 'content'),
         ('static', 'static'),
-        ('src', 'src'),
-    ],
-    hiddenimports=[
-        'httpx',
-        'flet',
-        'flet.core',
-    ],
-    hookspath=[],
-    hooksconfig={},
-    runtime_hooks=[],
-    excludes=[
-        'tkinter',
-        'unittest',
-        'email',
-        'xml',
-        'pydoc',
-    ],
-    noarchive=False,
+        (str(ASSETS_DIR / 'icon.png'), 'assets'),
+        (str(ASSETS_DIR / 'favicon.png'), 'assets'),
+    ] + collect_data_files('flet') + collect_data_files('flet_web', subdir='web'),
     optimize=1,
 )
 
-pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+pyz = PYZ(a.pure)
 
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
-    [],
+    *([] if MACOS else [a.binaries, a.datas]),
+    exclude_binaries=MACOS,
     name='quickmark',
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=True,
-    upx_exclude=[],
-    runtime_tmpdir=None,
     console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
+    icon=str(ASSETS_DIR / 'quickmark.ico') if sys.platform == 'win32' else None,
 )
+
+if MACOS:
+    coll = COLLECT(exe, a.binaries, a.datas, name='quickmark')
+    app = BUNDLE(coll, name='Quickmark.app', icon=str(ASSETS_DIR / 'quickmark.icns'))
