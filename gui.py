@@ -17,6 +17,7 @@ from site_generator import generate_site, create_page, delete_page, get_page_lis
 from ai_themes import generate_theme, apply_theme, PRELOADED_THEMES, test_api_key, detect_provider, generate_offline_theme, MOOD_PALETTES
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(PROJECT_ROOT, "assets")
 DEFAULTS = {
     "content": os.path.join(PROJECT_ROOT, "content"),
     "static": os.path.join(PROJECT_ROOT, "static"),
@@ -606,7 +607,7 @@ def main(page: ft.Page):
                 ft.Container(
                     content=ft.Row(
                         [
-                            ft.Icon(Icons.BOLT, size=18, color=ACCENT),
+                            ft.Image(src="icon.png", width=28, height=28),
                             ft.Text("Quickmark", size=16, color=TEXT, weight="bold"),
                         ],
                         spacing=8,
@@ -1408,4 +1409,9 @@ a {{ color: var(--primary); }}
 
 
 if __name__ == "__main__":
-    ft.run(main, view=ft.AppView.WEB_BROWSER)
+    # Uvicorn expects standard streams in PyInstaller's windowed builds.
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w")
+    ft.run(main, view=ft.AppView.WEB_BROWSER, assets_dir=ASSETS_DIR)
